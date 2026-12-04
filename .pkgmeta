@@ -1,0 +1,6 @@
+package-as: LevelPace
+
+ignore:
+  - README.md
+  - media
+  - .github

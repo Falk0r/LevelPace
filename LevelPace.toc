@@ -1,0 +1,24 @@
+## Interface: 16001, 11509
+## Title: LevelPace
+## Notes: Enhanced XP bar: XP per hour, time to level, rested XP and XP from completed quests.
+## Notes-frFR: Barre d'expérience enrichie : XP/heure, temps avant le niveau, repos et XP des quêtes terminées.
+## Author: falkor
+## Version: @project-version@
+## SavedVariables: LevelPaceDB
+## SavedVariablesPerCharacter: LevelPaceCharDB
+## OptionalDeps: Questie
+
+Locales\Locales.lua
+Locales\enUS.lua
+Locales\frFR.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core.lua
+Bar.lua
+Options.lua
