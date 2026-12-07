@@ -453,13 +453,26 @@ end
 -- loading events did not report.
 -- As a ghost outside the dungeon, the "inside" state is kept: the run only
 -- ends if the player is resurrected outside (not when coming back to finish it).
+-- The exit is only confirmed after EXIT_GRACE seconds outside and alive: a
+-- ghost entering the instance portal is resurrected a moment before the
+-- zone actually changes, which must not end the run.
+local EXIT_GRACE = 8
+local outsideSince
 function ns.CheckDungeonExit()
-	local now = inDungeon()
-	if wasInDungeon and not now then
-		if isGhost() then return end
+	if inDungeon() then
+		wasInDungeon, outsideSince = true, nil
+		return
+	end
+	if not wasInDungeon then return end
+	if isGhost() then
+		outsideSince = nil
+		return
+	end
+	outsideSince = outsideSince or GetTime()
+	if GetTime() - outsideSince >= EXIT_GRACE then
+		wasInDungeon, outsideSince = false, nil
 		ns.EndDungeonRun()
 	end
-	wasInDungeon = now
 end
 
 function ns.DebugDungeon()
@@ -603,7 +616,12 @@ events:SetScript("OnUpdate", function(_, dt)
 	exitCheck = exitCheck + dt
 	if exitCheck >= 2 and ns.db then
 		exitCheck = 0
+		local hadRun = ns.GetDungeonRun() ~= nil
 		ns.CheckDungeonExit()
+		-- also (re)starts the run when the instance info was not ready on
+		-- loading, or after a group change ended the run while inside
+		ns.UpdateDungeonRun()
+		if (ns.GetDungeonRun() ~= nil) ~= hadRun and ns.Refresh then ns.Refresh() end
 	end
 end)
 events:RegisterEvent("ADDON_LOADED")
